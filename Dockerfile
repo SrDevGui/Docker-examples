@@ -1,20 +1,20 @@
-# Usa uma imagem leve do Node.js
-FROM node:20-alpine
+# Usa uma imagem oficial leve do Python
+FROM python:3.11-slim
 
-# Define o diretório de trabalho dentro do container
-WORKDIR /app
+# Define o diretório de trabalho
+WORKDIR /code
 
-# Copia os arquivos de dependências
-COPY package*.json ./
+# Copia o arquivo de dependências primeiro (para otimizar o cache do Docker)
+COPY requirements.txt .
 
 # Instala as dependências
-RUN npm install
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copia o restante dos arquivos do projeto
-COPY . .
+# Copia o restante do código da pasta app para dentro do container
+COPY ./app ./app
 
-# Expõe a porta que o Vite usa (padrão 5173)
-EXPOSE 5173
+# Expõe a porta que o FastAPI vai usar
+EXPOSE 8000
 
-# Comando para iniciar o servidor de desenvolvimento
-CMD ["npm", "run", "dev"]
+# Comando para rodar a aplicação com Reload automático (útil no desenvolvimento)
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
